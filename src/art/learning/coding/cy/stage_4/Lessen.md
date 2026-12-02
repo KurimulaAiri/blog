@@ -44,16 +44,13 @@ springboot思想：约束大于配置
 
 可使用的方法：idea脚手架、maven
 
-::: warning 注意
+::: warning 版本说明
 
-springboot2 spring5.0 支持jdk 8 
+- Spring Boot 2.x 基于 Spring Framework 5，最低支持 Java 8；但 2.x 的多数后续维护版本已有新的最低 JDK 要求，应查阅对应版本文档。
+- Spring Boot 3.x 基于 Spring Framework 6，要求 Java 17。
+- Spring Boot 4.x 同样要求 Java 17 或更高版本，推荐使用受支持的 Java 21 LTS。
 
-springboot3 spring6.0 支持jdk17
-
-使用idea创建时需要使用阿里云镜像，才能使用jdk 8 
-
-`https://start.aliyun.com`
-
+IDEA 能否创建 Java 8 项目取决于 IDEA 版本、JDK 配置和项目模板，与是否使用阿里云 Maven 镜像没有直接关系。镜像只影响依赖下载源，不改变编译器支持的字节码版本。历史入口：<https://start.aliyun.com>。
 :::
 
 ![使用idea springboot脚手架创建](//store.kurimula-airi.top/images/c/cy/s4/1_ver_1.png)
@@ -112,7 +109,7 @@ springboot3 spring6.0 支持jdk17
 
 ![主函数配置](//store.kurimula-airi.top/images/c/cy/s4/4_ver_1.png)
 
-默认包扫描为启动类同层的下一级包
+默认包扫描为启动类所在包及其子包。
 
 假设文件目录结构为：
 
@@ -130,17 +127,17 @@ src
         └── application.yml
 ```
 
-那么默认的包扫描范围为：`com.cykj.**` （`**` 表示任意层级），这里的 `HelloController` 类会被扫描到，而 `Test.java` 类不会被扫描到。
+那么默认的包扫描范围为 `com.cykj` 及其子包。`HelloController` 和 `Test` 都在扫描范围内；能否成为 Bean 取决于类是否带有 `@Component`、`@Controller`、`@Service` 等注解，或是否通过 `@Bean` 注册，而不是由类名决定。
 
 如果需要扫描其他层级的包，可以在 `@SpringBootApplication` 注解中添加 `scanBasePackages` 属性，指定需要扫描的包路径。
 
 请求静态文件默认在resource下的static目录
 
-比如这个地址就会直接访问static下的1.jpg `http://localhost:9900/1.jpg`
+比如这个地址就会直接访问 `static` 下的 `1.jpg`：`http://localhost:9900/1.jpg`。默认静态资源目录还包括 `public`、`resources` 和 `META-INF/resources`；自定义路径可通过 `spring.web.resources.static-locations` 配置。
 
 ![出现这种问题是没有配置数据库导致的](//store.kurimula-airi.top/images/c/cy/s4/5_ver_1.png)
 
-两种配置文件都可以使用，properties优先级高于yml
+Spring Boot 2.4 起支持 `spring.config.import`，自定义 Starter 通常用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 声明自动配置类。本笔记基于 Boot 2.6.13，仍可使用 `spring.factories`；该文件在 Boot 2.7 起已弃用，不应直接照搬到 Boot 3/4。
 
 mybatis的相关配置
 
@@ -252,14 +249,10 @@ spring:
       "defaultValue": 10
     },
     {
-      // 这里是配置类里配置项的名称
       "name": "cykj.code.code-count",
-      // 设定类型
       "type": "java.lang.Integer",
-      // 输入配置项时的提示词
       "description": "验证码字符数量",
-      // 默认值
-      "defaultValue": 20
+      "defaultValue": 4
     }
 
   ]
@@ -286,9 +279,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "cykj.code")
 public class CodeEntity {
     private Integer height = 50;
-    private Integer width = 150;
+    private Integer width = 200;
     private Integer codeCount = 4;
-    private Integer lineCount = 20;
+    private Integer lineCount = 10;
 
     public CodeEntity() {
     }
@@ -384,11 +377,15 @@ public class CodeConfig {
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.cykj.config.CodeConfig
 ```
 
-8、打包到本地，安装到本地仓库
+8、在 Starter 工程目录执行打包安装命令，将它安装到本地 Maven 仓库：
 
+```bash
+mvn clean install
+```
 
+业务工程引入该 Starter 的依赖后，`spring.factories` 中登记的配置类才会被加载。自动配置通常应使用 `@ConditionalOnClass`、`@ConditionalOnMissingBean` 等条件注解，避免在用户已提供同名 Bean 时强行覆盖。
 
-然后就可以通过依赖注入的方式获取验证码
+然后就可以通过依赖注入的方式获取验证码服务。
 
 
 
@@ -420,27 +417,9 @@ nginx还能进行负载均衡，代理转发
 
 
 
-### 负载均衡有几种方式(常用前两钟)
+Nginx 的 `upstream` 默认使用轮询；`weight` 可设置权重。`ip_hash` 按客户端 IP 分配后端，同一 IP 在会话期间通常访问同一台服务器，但 NAT 后面的用户会共享地址，不能代替可靠的会话共享。`least_conn` 将请求分配给当前活跃连接数最少的服务器。`hash $request_uri consistent` 可按 URL 做一致性哈希。`fair` 不是 Nginx 官方内置策略，需要第三方模块。
 
-1、轮询（默认） 如果服务器承受压力不同就不太适合用这个，可以通过权重来配置转发的概率
-
-2、加权轮询
-
-3、ip_hash（同一个ip只访问一个服务器）
-
-应用于验证码请求登录，这个还有一个解决方法就是redis
-
-4、最小连接（least_conn）
-
-寻找连接数最少的服务器进行转发
-
-5、url_hash
-
-同一地址使用同一台服务器
-
-6、fair（第三方）
-
-需要装第三方依赖
+常见策略可概括为轮询、加权轮询、`ip_hash`、`least_conn`、URL 哈希等；是否可用取决于 Nginx 版本和编译的模块。
 
 
 
@@ -452,15 +431,10 @@ nginx还能进行负载均衡，代理转发
 
 ### 代理转发：
 
-#### 正向代理
+### 正向代理与反向代理
 
-访问的网站是已知的
-
-#### 反向代理
-
-像代购，他去帮你拿
-
-你不知道访问的是什么具体服务器ip
+- **正向代理**：代理客户端。客户端主动配置代理服务器，由代理代替它访问目标服务器，例如通过代理访问外网。客户端通常知道目标地址，目标服务器看到的是代理的地址。
+- **反向代理**：代理服务端。客户端只访问代理入口，由代理把请求转发给后端服务器，例如 Nginx 把请求分发给多个应用实例。客户端通常不需要知道具体是哪台后端处理了请求。
 
 
 
@@ -510,27 +484,27 @@ redis常用数据类型
 
 
 
-key一般存字符串 value存对于字符串类型      **string hash set list zset**
+Redis 常见数据类型包括 string、hash、list、set、zset，另有 Streams、bitmap、HyperLogLog、GEO 等扩展类型。`INCR`、`DECR` 可对字符串表示的整数执行原子加减：
 
-redis 的五种数据类型， incr decr 分别可以让数值加一减一
+```bash
+SET counter 10
+INCR counter
+DECR counter
+GET counter
+```
 
-set key value 设定值
+#### list：列表
 
-get key 获取值
+列表可按插入顺序保存多个字符串，适合消息队列、最新列表等场景。Redis 3.2 起默认使用 `quicklist` 实现，不能简单理解为双向链表。
 
+```bash
+RPUSH goods "商品A" "商品B"
+LLEN goods
+LRANGE goods 0 -1
+LPOP goods
+```
 
-
-#### list ：双向链表
-
-key=goods 里面存十个商品
-
-获取长度，还有商品再进行弹出
-
-rpush存入
-
-
-
-常用命令：lpush rpush lpop rpop llen
+常用命令：`LPUSH`、`RPUSH`、`LPOP`、`RPOP`、`LLEN`、`LRANGE`。
 
 #### hash：存对象
 
@@ -588,17 +562,13 @@ nacos
 
 ## L6 redis 
 
-redis 的持久化存储
+Redis 的持久化主要由 RDB 快照和 AOF 日志组成，两者可以同时开启：
 
-一段时间后会将内存的数据存储到文件中
+- **RDB**：在指定时间或保存条件满足时生成内存快照，恢复速度快，但两次快照之间的修改可能丢失。
+- **AOF**：记录写入命令，通过追加日志提高数据安全性；重写（rewrite）会用紧凑表示压缩日志，但不会自动“删除上一次日志文件”。
+- **混合持久化**：AOF 重写时可生成 RDB 格式的前缀加增量命令，兼顾恢复速度和数据安全。
 
-在两次备份中redis崩溃就会导致数据丢失
-
-redis每一步操作都会记录下来（日志文件）==> AOF
-
-
-
-redis的解决方案是 rdb + aof （在下次间隔完成存储之后删除上一次的日志文件）
+持久化不能等同于数据库事务或强一致性保障，仍需根据业务设置合适的 `appendfsync`、快照策略与备份方案。
 
 面试题：redis如果实现持久化
 
@@ -620,7 +590,7 @@ redis 雪崩 穿透 击穿
 
 #### 解决方案
 
-1、在缓存中写一个空数据 exp：hostGoods：200 =》 set （。。。，null），其他人访问到的就是空数据
+1、缓存空值并设置较短过期时间，避免同一不存在的数据被反复查询；也可以用布隆过滤器过滤明显不存在的 key。布隆过滤器可能误判，且原始 key 删除时较难维护，需要配合数据重建策略。
 
 ### 雪崩
 
@@ -630,17 +600,15 @@ redis 雪崩 穿透 击穿
 
 1、热点key永不失效
 
-2、让key间隔失效
+2、让 key 的过期时间增加随机抖动，避免同时失效。
 
-3、分布式锁，只让一个请求去访问数据库
+3、对回源请求加互斥控制，并配合限流、熔断和数据库保护；单个请求等待锁时应设置超时，避免线程长期阻塞。
 
 
 
 ### nacos（微服务管理服务）
 
-复杂管理所有后台应用（springboot模块、redis数据库、mysql数据库等）
-
-注册中心
+Nacos 是微服务注册发现与配置中心。应用实例注册到 Nacos，调用方从注册中心获取可用实例；MySQL、Redis 等并不会因为引入 Nacos 就自动被纳管。
 
 #### 微服务(一种设置思想)
 
@@ -800,13 +768,9 @@ application.properties
 
 #### 配置实时更新
 
-nacos配置项添加refresh-enable
+Nacos 配置是否自动刷新取决于 Spring Cloud 的版本与集成方式。Spring Cloud 2020.0（对应 Spring Boot 2.4）起推荐使用 `spring.config.import`；`bootstrap.yml` 默认不再启用，除非显式引入 bootstrap 启动上下文。`@RefreshScope` 也不是刷新所有 Bean 的通用开关，通常需要配合配置变更监听与重新绑定。
 
-在需要配置的类中添加refreshScope注解
-
-数据库配置信息如果发生变更，你得到的配置值是实时更新的，但是数据库操作会失败、因为他的jdbc连接类以及完成创建，所以即使配置发生变化，因为类以及创建完成，所以无法变更，所以数据库访问还是根据之前的配置来的
-
-因此数据库信息更改需要重新启动服务
+普通配置属性可以在配置发布后刷新，但数据源连接池等资源通常不会自动重建，因此修改数据库连接信息后一般仍需重启服务。是否支持热更新，应以实际使用的 Starter 和连接池实现为准。
 
 #### 使用
 
@@ -885,13 +849,9 @@ nacos配置实时发生变化 使用发布者订阅者模式
 
 ## L8 nacos配置中心 后续、 MQ
 
-思考题
-
-springboot内核启动前加载：加载bootstrap.yml
-
-内核启动后加载：application.yml
-
-写在不同的文件的原因，有些配置需要在内核启动前拿到，否则会出现异常，因此需要在内核启动前先去处理
+::: note bootstrap 与 application 的加载顺序
+传统 Spring Cloud 项目会在 Spring 应用上下文启动前加载 `bootstrap.yml`，用于准备注册中心、配置中心地址；随后加载 `application.yml`。Spring Cloud 2020.0 起默认关闭 bootstrap 上下文，推荐用 `spring.config.import: nacos:...` 等方式导入配置。两者不是简单的“内核前后加载”关系，也不能脱离 Spring Cloud 版本讨论优先级。
+:::
 
 
 
@@ -927,19 +887,23 @@ springboot内核启动前加载：加载bootstrap.yml
 
 完成注册后发送一条消息到消息队列，消息队列发送请求到其他的微服务完成服务
 
-### MQ的种类：RocketMQ、RabbitMQ、ActiveMQ
+### MQ 的种类：RocketMQ、RabbitMQ、ActiveMQ
 
-区别在于：？
+三者在消息模型、协议、吞吐量、延迟、事务与运维方式上各有差异，选型应结合业务规模、团队经验和可靠性要求，而不是只看消息中间件名称。
 
 使用场景：秒杀
 
-NameSRV：NameServer：管理broker的，可做集群的服务器
+NameServer：提供 Broker 地址与路由信息，通常可集群部署，多个 NameServer 之间各自保存路由数据。
 
-Broker：管理消息主题/转发消息的服务器
+Broker：接收、存储和转发消息的服务器。
 
-Topic：主题/分类
+Topic：消息主题或分类。
 
-Massage：消息
+Message：消息本体。
+
+Message Queue：Topic 下的分区队列，是顺序性和水平扩展的重要单位。
+
+Consumer Group：消费者组。同一组内的消费者通常分担消费，不同组可以分别消费同一 Topic。
 
 
 
@@ -1013,7 +977,7 @@ linux环境变量配置/etc/profile
 
 限流
 
-netty框架写的 ==》与传统web技术栈有冲突（springWeb， mvc）不能使用这几个依赖
+Spring Cloud Gateway 基于 WebFlux/Netty，属于响应式技术栈。一个模块中不宜同时混入依赖传统 Servlet WebMVC 的 Starter；确需共存时必须确认版本兼容性并明确请求模型。早期“绝对不能使用任何 spring-web 依赖”的说法过于绝对，应关注是否引入 Servlet 容器和 Spring MVC。
 
 
 
@@ -1113,15 +1077,7 @@ mq消息队列：流量的削峰 业务的解构，使用普通消息、延时�
 
 ### 熔断
 
-1、熔断hystrix + openFeign
-
-导依赖 需要三个依赖：hystrix、openFeign、loadbalancer
-
-配置
-
-启动类开启hystrix
-
-2、sentinel
+熔断可以通过 Sentinel、Resilience4j 等组件实现。Hystrix 已进入维护模式，不再建议用于新项目；旧项目升级 Spring Cloud 时应核对对应版本是否仍提供 Hystrix 支持。
 
 
 
@@ -1157,9 +1113,7 @@ mq消息队列：流量的削峰 业务的解构，使用普通消息、延时�
 
 直接对某个资源进行流控
 
-关联流控
-
-在同一个微服务里限制一些服务和特定服务的总并发数（在到达限制的情况下优先让特定服务运行，而其他服务将被拒绝）
+关联流控：当关联资源的流量超过阈值时，限制当前资源。例如两个接口竞争同一数据库连接池，可以优先保障核心接口，而不是笼统地“限制总并发数”。
 
 链路流控
 
@@ -1171,9 +1125,15 @@ mq消息队列：流量的削峰 业务的解构，使用普通消息、延时�
 
 限制也是限制入口的流量而不是限制调用的另一个微服务的流量
 
-需要设置feign.sentinel.enable: true 和 spring.cloud.sentinel.web-context-unify: false
+需要设置 `feign.sentinel.enable: true` 和 `spring.cloud.sentinel.web-context-unify: false`。控制台地址示例：
 
- spring.cloud.sentinel.transport.dashboard: {sentinel 控制台地址}
+```yaml
+spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8080
+```
 
 
 

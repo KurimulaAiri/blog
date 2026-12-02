@@ -32,7 +32,7 @@ tag:
 typedef struct DNode { 
     int data;
     struct DNode *prior, *next;
-} DNode, *DLinkList; // 这里和之前一样，都 Node 是为了强调节点，DLinkList 是为了强调双链表，是链表的指针
+} DNode, *DLinkList; // 这里和之前一样，Node 是为了强调节点，DLinkList 是为了强调双链表，是指向链表的指针
 
 ```
 
@@ -70,11 +70,25 @@ bool InitDLinkList(DLinkList &L) {
 
 #### 双链表判空
 
+::: tabs
+
+@tab 带头节点
+
+```c
+bool Empty(DLinkList L) {
+    return L->next == NULL;
+}
+```
+
+@tab 无头节点
+
 ```c
 bool Empty(DLinkList L) {
     return L == NULL;
 }
 ```
+
+:::
 
 #### 双链表的插入
 
@@ -272,26 +286,29 @@ bool DeleteNextDNode(DNode *p) {
 
 #### 静态链表的定义
 
-静态链表是借助数组来描述线性表的链式存储结构，因此静态链表需要预先分配一块**连续**的内存空间，静态链表中的元素是结点，每个结点由两个数据域组成，一个是存储数据元素的数据域，另一个是存储下一个结点地址的指针域（称为**数组下标**，从 0 开始，也可以称为游标） ，静态链表中的第一个结点存储在数组下标为 0 的位置，称为**头结点**，头节点不存储数据，只有一个指向下一个元素的指针域，最后一个结点存储在数组下标为 maxsize - 1 的位置，称为**尾结点**，尾结点的指针域为 -1 ，静态链表中不存在头指针和尾指针，因为静态链表中的元素是结点，而结点是由两个数据域组成的，因此静态链表中的元素个数就是数组的长度，即 maxsize
+静态链表是借助数组来描述线性表的链式存储结构，因此静态链表需要预先分配一块**连续**的内存空间。静态链表中的每个结点由两部分组成：存储数据元素的数据域，以及存储后继结点在数组中下标的指针域（称为**游标**，从 0 开始计数）
+
+通常作如下约定：下标 0 的结点作为**备用链表**的头结点，用来串联尚未使用的空闲结点；下标 maxsize - 1 的结点作为**数据链表**的头结点，不存储数据；游标为 0 表示到达链表末尾。静态链表中不存在传统意义上的头指针和尾指针，结点之间的逻辑关系完全由游标维护，数组的长度 maxsize 决定了静态链表的**最大容量**，而不是当前元素的个数
 
 ```c
 #define maxsize 1000 // 定义数组长度
 
 typedef struct {
     ElemType data; // 数据域
-    int cur; // 游标，存储下一个结点的下标
-} Node, StaticLinkList[maxsize]; // 这里需要注意的是，静态链表中的结点类型是 Node，而静态链表类型是 StaticLinkList，即静态链表类型是静态链表数组，数组中的每个元素都是一个结点
-// 使用时定义一个 StaticLinkList list; ，等价于 Struct Node list[maxsize];
+    int cur; // 游标，存储后继结点的数组下标，0 表示表尾或备用链表结束
+} Node, StaticLinkList[maxsize]; // 静态链表中的结点类型是 Node，而静态链表类型是 StaticLinkList，即静态链表类型是静态链表数组，数组中的每个元素都是一个结点
+// 使用时定义一个 StaticLinkList L; ，等价于 struct Node L[maxsize];
 ```
 
 #### 静态链表的初始化
 
 ```c
-// 初始化静态链表
+// 初始化静态链表：将所有结点串成备用链表，数据链表为空
 bool InitList(StaticLinkList &L) {
-    for (int i = 0; i < maxsize - 1; i++) // 将所有结点的游标都初始化为 i + 1 认为所有的节点的下一节点下标为 i + 1 的结点均为空闲结点
+    L[0].cur = 1; // 备用链表从下标 1 开始
+    for (int i = 1; i < maxsize - 1; i++) // 将空闲结点依次串联
         L[i].cur = i + 1;
-    L[maxsize - 1].cur = 0; // 尾结点的游标为 0
+    L[maxsize - 1].cur = 0; // 数据链表头结点的游标为 0，表示空表
     return true;
 }
 ```
@@ -299,20 +316,18 @@ bool InitList(StaticLinkList &L) {
 #### 静态链表的查找操作
 
 ```c
-// 静态链表的查找操作
+// 静态链表的按值查找操作，返回元素的数组下标，未找到返回 0
 int LocateElem(StaticLinkList L, ElemType e) {
-    int i = L[0].cur; // i 为第一个结点的下标
-    while (i != 0 && L[i].data != e) // 从第一个结点开始遍历，直到找到元素或者遍历到尾结点
+    int i = L[maxsize - 1].cur; // i 为第一个数据结点的下标
+    while (i != 0 && L[i].data != e) // 从第一个结点开始遍历，直到找到元素或者到达表尾
         i = L[i].cur;
     return i;
 }
 
-// 按逻辑位次查找，返回节点逻辑位置的下标
+// 按逻辑位次查找，返回第 i 个结点的数组下标，i 不合法时返回 0
 int GetElem(StaticLinkList L, int i) {
-    if (i < 1 || i > maxsize - 1) // i 不合法
-        return -1;
-    int j = L[0].cur; // j 为第一个结点的下标
-    for (int k = 1; k <= i; k++) // 从第一个结点开始遍历，直到找到第 i 个结点
+    int j = L[maxsize - 1].cur; // j 为第一个数据结点的下标
+    for (int k = 1; k < i && j != 0; k++) // 从第一个结点开始走 i - 1 步
         j = L[j].cur;
     return j;
 }
@@ -321,20 +336,32 @@ int GetElem(StaticLinkList L, int i) {
 #### 静态链表的插入操作
 
 ```c
-// 静态链表的插入操作
+// 从备用链表中取出一个空闲结点，返回其下标；备用链表为空时返回 0
+int MallocSLL(StaticLinkList &L) {
+    int i = L[0].cur; // 备用链表的第一个空闲结点
+    if (i != 0)
+        L[0].cur = L[i].cur; // 备用链表的头指向下一个空闲结点
+    return i;
+}
+
+// 静态链表的插入操作，在第 i 个位置插入元素 e（位序从 1 开始）
 bool ListInsert(StaticLinkList &L, int i, ElemType e) {
-    if (i < 1 || i > maxsize - 1) // i 不合法
+    if (i < 1) // i 不合法
         return false;
-    int j = maxsize - 1; // j 为最后一个结点的下标
-    while (j != 0 && L[j].data != e) // 从最后一个结点开始遍历，直到找到元素或者遍历到头结点
-        j = L[j].cur;
-    if (j != 0) // 找到元素，直接返回
+    int s = MallocSLL(L); // 申请一个空闲结点
+    if (s == 0) // 备用链表为空，插入失败
         return false;
-    int k = L[0].cur; // k 为第一个结点的下标
-    L[0].cur = L[k].cur; // 将第一个结点的游标指向第 i 个结点
-    L[k].cur = i; // 将第 i 个结点的游标指向第 k 个结点
-    L[i].data = e; // 将第 i 个结点的值修改为 e
-    L[i].cur = j; // 将第 i 个结点的游标指向第 j 个结点
+    int k = maxsize - 1; // k 从数据链表的头结点开始
+    int cnt = 0;
+    while (cnt < i - 1 && L[k].cur != 0) { // 找到第 i - 1 个结点
+        k = L[k].cur;
+        cnt++;
+    }
+    if (cnt < i - 1) // 表长不足，插入位置不合法
+        return false;
+    L[s].data = e; // 存入元素
+    L[s].cur = L[k].cur; // 新结点接入数据链表
+    L[k].cur = s;
     return true;
 }
 ```
@@ -342,19 +369,28 @@ bool ListInsert(StaticLinkList &L, int i, ElemType e) {
 #### 静态链表的删除操作
 
 ```c
-// 静态链表的删除操作
-bool ListDelete(StaticLinkList &L, int i) {
-    if (i < 1 || i > maxsize - 1) // i 不合法
+// 将下标为 k 的结点回收到备用链表
+void FreeSLL(StaticLinkList &L, int k) {
+    L[k].cur = L[0].cur; // 结点 k 接到备用链表的头部
+    L[0].cur = k;
+}
+
+// 静态链表的删除操作，删除第 i 个结点，并用 e 返回其值
+bool ListDelete(StaticLinkList &L, int i, ElemType &e) {
+    if (i < 1) // i 不合法
         return false;
-    int j = maxsize - 1; // j 为最后一个结点的下标
-    while (j != 0 && L[j].cur != i) // 从最后一个结点开始遍历，直到找到第 i 个结点
-        j = L[j].cur;
-    if (j == 0) // 没有找到第 i 个结点
+    int k = maxsize - 1; // k 从数据链表的头结点开始
+    int cnt = 0;
+    while (cnt < i - 1 && L[k].cur != 0) { // 找到第 i - 1 个结点
+        k = L[k].cur;
+        cnt++;
+    }
+    if (cnt < i - 1 || L[k].cur == 0) // 表长不足，删除位置不合法
         return false;
-    int k = L[0].cur; // k 为第一个结点的下标
-    L[0].cur = L[k].cur; // 将第一个结点的游标指向第 i 个结点
-    L[k].cur = L[j].cur; // 将第 i 个结点的游标指向第 k 个结点
-    L[j].cur = L[j].cur; // 将第 j 个结点的游标指向第 j 个结点
+    int q = L[k].cur; // q 为第 i 个结点
+    e = L[q].data;
+    L[k].cur = L[q].cur; // 从数据链表中摘除结点 q
+    FreeSLL(L, q); // 将结点 q 回收到备用链表
     return true;
 }
 ```
@@ -407,7 +443,7 @@ bool ListDelete(StaticLinkList &L, int i) {
 | :---: | :---: | :---: | :---: |
 | 创建 | $O(1)$ | $O(1)$ | |
 | 销毁 | $O(1)$（静态声明） 或 $O(n)$（动态声明） | $O(n)$ | |
-| 查找 | $O(1)$（按位查找） 或 $O(n)$（按值查找） | $O(n)$ | 顺序表的按值查找在采用特定算法时时间复杂度可以优化到 $O(\log_2n)$ |
+| 查找 | $O(1)$（按位查找） 或 $O(n)$（按值查找） | $O(n)$ | 顺序表的按值查找在表有序且采用二分查找等特定算法时，时间复杂度可以优化到 $O(\log_2n)$ |
 | 修改 | $O(1)$ | $O(n)$ | |
 | 增加 | $O(n)$ | $O(n)$ | 这里需要注意的是，虽然顺序表和链表都是 $O(n)$，但是顺序表的时间复杂度主要取决于元素的移动，会根据元素占用空间大小而有所不同；链表的时间复杂度主要取决于指针的移动，与元素占用空间大小无关，因此在增加时链表的效率总体还是优于顺序表的 |
 | 删除 | $O(n)$ | $O(n)$（按值或按位） 或 $O(1)$（按节点指针） | 删除操作同增加操作一样 |

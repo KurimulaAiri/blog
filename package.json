@@ -1,6 +1,6 @@
 {
-  "name": "doc-lib",
-  "description": "the doc lib",
+  "name": "md-blog",
+  "description": "the markdown blog",
   "version": "0.0.1",
   "license": "MIT",
   "type": "module",

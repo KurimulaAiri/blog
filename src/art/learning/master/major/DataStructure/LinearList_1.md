@@ -34,6 +34,7 @@ $a_1$ 称为**表头元素**， $a_n$ 称为**表尾元素**
 `DestroyList(&L)`：销毁操作。销毁线性表，并释放线性表 L 所占用的内存空间
 
 `ListInsert(&L, i, e)`：插入操作。在表 L 中的第 i 个位置上插入指定元素 e
+
 `ListDelete(&L, i, &e)`：删除操作。删除表 L 中第i个位置的元素，并用 e 返回删除元素的值
 
 `LocateElem(L, e)`：按值查找操作。在表 L 中查找具有给定关键字值的元素
@@ -90,7 +91,7 @@ typedef struct {
 } Customer; // 定义了一个叫做Customer的类型
 
 int main() {
-    int size = sizeof(Customer)
+    int size = sizeof(Customer); // 计算结构体大小
     printf("%d", size); // 打印得 8
 }
 ```
@@ -185,11 +186,9 @@ int main() {
   - 存储密度高：每个节点只存储数据元素
   
 - **缺点**
-- 扩展容量不方便：采用静态存储无法拓展容量，而采用动态存储则会耗费大量时间复制原本的数据
-  
-- 插入、删除操作不方便，需要移动大量元素
-  
-- 要求大量连续的存储空间
+  - 扩展容量不方便：采用静态存储无法拓展容量，而采用动态存储则会耗费大量时间复制原本的数据
+  - 插入、删除操作不方便，需要移动大量元素
+  - 要求大量连续的存储空间
 
 #### 顺序表的插入
 
@@ -234,7 +233,7 @@ bool ListInsert(SqList &L,int i,int e) {
 int main() {
     SqList L; // 声明一个顺序表
     InitList(L); // 初始化顺序表
-    ListInsert(&L, 3, 10); // 在第3个位置插入10
+    ListInsert(L, 3, 10); // 在第3个位置插入10（这里传入的是表本身，函数参数是引用，不需要取地址符）
     return 0;
 }
 ```
@@ -302,7 +301,7 @@ int main() {
     InitList(L); // 初始化顺序表
     // ... 假设已经插入了一些元素
     int e; // 定义一个变量，用于存储删除的元素
-    ListDelete(&L, 3, e); // 删除第3个元素
+    ListDelete(L, 3, e); // 删除第3个元素（这里传入的是表本身，函数参数是引用，不需要取地址符）
     return 0;
 }
 ```
@@ -389,8 +388,8 @@ int GetElem(SeqList L, int i) { // 按位查找操作
     if (i < 1 || i > L.length) { // 判断查找位置是否合法
         return -1; // 不合法则返回-1
     }
-    // 这里需要注意的是，指针可以使用[]运算符，即 L.data[n] 相当于 *(L.data + n * sizeof(ElemType))
-    // 例如 L.data[3] 相当于 *(L.data + 3 * sizeof(ElemType)) 也就是第四个元素的起始
+    // 这里需要注意的是，指针可以使用[]运算符，即 L.data[n] 相当于 *(L.data + n)
+    // 指针加法会自动按元素大小缩放，例如 L.data[3] 相当于 *(L.data + 3)，即第 4 个元素的起始地址
     return L.data[i - 1]; // 返回第i个位置的元素
 }
 
@@ -398,7 +397,7 @@ int main() {
     SeqList L; // 声明一个顺序表
     InitList(L); // 初始化顺序表
     // ... 假设已经插入了一些元素
-    int e = GetElem(L, 3); // 获取第3个元素的值    int i = LocateElem(L, e); // 查找元素e在顺序表中的位置
+    int e = GetElem(L, 3); // 获取第3个元素的值
     return 0;
 }
 ```
@@ -459,7 +458,7 @@ int main() {
 
 - 最坏情况：顺序表中最后一个元素就是要查找的元素，此时时间复杂度为 $O(n)$
 
-- 平均情况：顺序表中每个元素被查找的概率相同，均为 $\frac{1}{n}$，对于目标元素在第 n 位时，需要的循环次数也位 n ，因此平均循环次数就为：
+- 平均情况：顺序表中每个元素被查找的概率相同，均为 $\frac{1}{n}$，对于目标元素在第 n 位时，需要的循环次数也为 n ，因此平均循环次数就为：
 
 $$
     \sum_{i=1}^{n} \frac{i}{n} = \frac{1}{n} \sum_{i=1}^{n} i = \frac{1}{n} \frac{n(n+1)}{2} = \frac{n+1}{2}
@@ -703,7 +702,7 @@ bool ListInsert(LinkList &L, int i, ElemType e) { // 在链表的第 i 个位置
 
 前插顾名思义是在指定位置的元素的前一位插入新的元素，这里给出两种方法
 
-​		第一种：`InsertPriorNode(&L ,*p, e)` 这里通过传入头指针，然后对整个列表进行遍历，找到所需元素位置的前一位元素，然后进行后插操作，时间复杂度为 $O(n)$ 
+​		第一种：`InsertPriorNode(&L, *p, e)` 这里通过传入头指针，然后对整个列表进行遍历，找到所需元素位置的前一位元素，然后进行后插操作，时间复杂度为 $O(n)$ 
 
 ​		第二种：`InsertPriorNode(*p, e)` 这里提供另一种思路，在传入节点后新建一个节点，将旧节点数据复制到新节点上，并将传入的数据存入旧节点，逻辑上实现了前插操作，时间复杂度为 $O(1)$
 
@@ -803,7 +802,7 @@ bool ListDelete(LNode *p) { // 删除指定节点 p
 
 `GetElem(L, i)`：按位查找操作。获取表中第 i 个位置的元素的值
 
-`GetElem(L, e)`：按值查找操作。查找表中是否存在含有给定值 e 的元素，若存在则返回该元素的地址，若不存在则返回 NULL
+`LocateElem(L, e)`：按值查找操作。查找表中是否存在含有给定值 e 的元素，若存在则返回该元素的地址，若不存在则返回 NULL
 
 时间复杂度均为 $O(n)$
 
@@ -830,16 +829,18 @@ LNode * GetElem(LinkList L, int i) { // 按位查找操作。获取表中第 i �
 @tab 按值查找（e）
 
 ```c
-int GetElem(LinkList L, ElemType e) { // 按值查找操作。查找表中是否存在含有给定值 e 的元素
+LNode * LocateElem(LinkList L, ElemType e) { // 按值查找操作。查找表中是否存在含有给定值 e 的元素，找到则返回其地址，找不到返回 NULL
     LNode *p = L->next; // p 指向头节点的下一个节点
-    int i = 1; // i 为计数器，记录当前扫描到的位置
     while (p != NULL && p->data != e) { // 遍历链表，直到 p 指向含有给定值 e 的元素或者 p 为空，这里仍然会出现结构体比较的问题需要注意 [!code warning]
         p = p->next; // p 指向下一个节点
-        i++; // 计数器 i 自增 1
     }
-    return p; // 返回该元素
+    return p; // 返回该元素的地址，若未找到则 p 为 NULL
 }
 ```
+
+::: note 函数返回类型
+
+按值查找应返回节点的地址，因此返回类型应为 `LNode *` 而不是 `int`。此外，由于 C 语言不支持函数重载（C++ 中按值查找的参数若与按位查找同为 `int` 也会产生冲突），按值查找在教材中通常命名为 `LocateElem`，与按位查找的 `GetElem` 区分开。
 
 :::
 
@@ -868,7 +869,7 @@ bool ListInsert(LinkList &L, int i, ElemType e) { // 在链表的第 i 个位置
 
 在之前已经初始化完毕一个带头节点的链表后，接下来就是往该链表内插入数据，对于插入数据，这里有两种插法，第一种是从尾部插入，称尾插法；第二种从头部插入，称头插法
 
-还有一种使用ListInsert(&L, i, e)的方法进行插入，具体过程为通过循环每次在 j + 1 处插入新数据，直到插入到最后一个元素，但是这样的插入方法会导致插入时间随着插入的元素增多而增大，效率不是很高，时间复制度为 $O(n^2)$ 
+还有一种使用ListInsert(&L, i, e)的方法进行插入，具体过程为通过循环每次在 j + 1 处插入新数据，直到插入到最后一个元素，但是这样的插入方法会导致插入时间随着插入的元素增多而增大，效率不是很高，时间复杂度为 $O(n^2)$ 
 
 尾插的原理就是创建一个公共指针指向下一次需要插入的位置，每次插入操作后都更新一次这个公共指针
 
@@ -931,7 +932,7 @@ LinkList InsertListHead(LinkList &L) { // 头插法建立单链表
 
 :::
 
-对于如果有将一个链表逆置的需求，可以使用头插法进行逆置，具体过程为将链表头节点的 next 指针指向 NULL，然后循环将头节点的 next 指针指向新节点，新节点的 next 指针指向原头节点，然后头节点指向新节点，新节点指向原头节点的 next 节点，直到原头节点的 next 指针指向 NULL，此时链表逆置完成
+如果有将一个链表逆置的需求，可以借助头插法实现：先断开原链表（让头节点的 next 指针指向 NULL），然后依次取出原链表中的节点，用头插法逐个插入到头节点之后，这样节点顺序就被整体颠倒了
 
 对于没有头节点的单链表的头尾插入有少许区别
 
@@ -943,15 +944,15 @@ LinkList InsertListHead(LinkList &L) { // 头插法建立单链表
 LinkList InsertListTail(LinkList &L) { // 尾插法建立单链表
     int x; // x 为链表元素
     LNode *r, *s; // r 为表尾指针
-    if (L == NULL) {
-        scanf("%d", &x);
-        if (x != 9999) {
-            L = (LNode *)malloc(sizeof(LNode));
-            L->next = NULL;
-            L->data = x;
-        }
+    scanf("%d", &x); // 输入链表元素
+    if (x == 9999) { // 第一个输入即为结束标志，链表为空
+        L = NULL;
+        return L;
     }
-    r = L;
+    L = (LNode *)malloc(sizeof(LNode)); // 生成第一个节点
+    L->data = x;
+    L->next = NULL;
+    r = L; // r 指向表尾
     scanf("%d", &x); // 输入链表元素
     while (x != 9999) { // 输入 9999 表示结束
         s = (LNode *)malloc(sizeof(LNode)); // 生成新节点
@@ -990,41 +991,36 @@ LinkList InsertListHead(LinkList &L) {
 @tab 单链表的逆置（有头节点）
 
 ```c
-
 bool ReverseList(LinkList &L) {
-    LNode *p, *q;
-    p, q = L->next;
-    while (q->next != NULL) {
-        q = p->next;
-        p->next = q->next;
-        q->next = L->next;
-        L->next = q;
-        q = p;
+    LNode *p = L->next; // 工作指针，指向第一个节点
+    L->next = NULL; // 断开头节点与原链表的连接
+    while (p != NULL) { // 依次取出原链表的节点
+        LNode *q = p->next; // q 暂存 p 的后继节点
+        p->next = L->next; // 头插：p 的 next 指向头节点后的第一个节点
+        L->next = p; // 头节点指向 p
+        p = q; // p 移动到下一个节点
     }
     return true;
 }
-
 ```
 
-时间复杂度： $O(n)$ 
+时间复杂度： $O(n)$
 
 @tab 单链表的逆置（无头节点）
 
 ```c
-
 bool ReverseList(LinkList &L) {
-    LNode *p, *q;
-    p, q = L;
-    while (q->next != NULL) {
-        q = p->next;
-        p->next = q->next;
-        q->next = L;
-        L = q;
-        q = p;
+    LNode *p = NULL; // p 为已逆置部分的新头指针
+    LNode *q = L; // q 为工作指针，指向尚未处理的第一个节点
+    while (q != NULL) {
+        LNode *r = q->next; // r 暂存 q 的后继节点
+        q->next = p; // q 的 next 指向已逆置部分的头节点
+        p = q; // p 前移，q 成为新的已逆置头节点
+        q = r; // q 移动到下一个节点
     }
+    L = p; // 更新头指针
     return true;
 }
-
 ```
 
 时间复杂度： $O(n)$

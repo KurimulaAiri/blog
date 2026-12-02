@@ -69,7 +69,7 @@ export default hopeTheme(
         // sidebar
         sidebar: enSidebar,
 
-        footer: 'Default footer',
+        footer: '© KurimulaAiri · Notes on programming and postgraduate entrance examinations',
 
         displayFooter: true,
 
@@ -210,7 +210,13 @@ export default hopeTheme(
     },
 
     plugins: {
-      blog: true,
+      blog: {
+        filter: (page) =>
+          (page.frontmatter.article ??
+            (!page.frontmatter.home && Boolean(page.filePathRelative))) &&
+          !page.path.startsWith('/en/demo/') &&
+          !page.path.startsWith('/en/posts/'),
+      },
 
       // Install @waline/client before enabling it
       // Note: This is for testing ONLY!
@@ -293,7 +299,7 @@ export default hopeTheme(
             {
               name: "备忘录",
               short_name: "备忘录",
-              url: "/memorandum/",
+              url: "/art/Memorandum.html",
               icons: [
                 {
                   src: "/assets/icon/guide-maskable.png",

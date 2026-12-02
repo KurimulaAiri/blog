@@ -73,16 +73,17 @@ tag:
 
 ```c
 void LoveYou(int n) { // n 为问题规模
-    int i; // 起始数
-    while (i <= n) { // 执行 3001 次
-        i++; // 执行 3000 次
-        printf("I Love You %d\n", i); // 执行 3000 次
+    int i = 1; // 必须初始化
+    while (i <= n) { // 条件判断执行 n+1 次
+        printf("I Love You %d\n", i); // 执行 n 次
+        i++; // 执行 n 次
     }
-    printf("I Love More Then %d\n", n); // 执行一次
+    printf("I Love More than %d\n", n); // 执行一次
 }
 
-int main () {
+int main(void) {
     LoveYou(3000);
+    return 0;
 }
 ```
 

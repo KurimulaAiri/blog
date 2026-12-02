@@ -5,7 +5,8 @@
 基于 **VuePress 2** + **vuepress-theme-hope** 构建的个人博客与资料库站点。
 
 - 站点地址：https://md.s1r0ko.top
-- 仓库：KurimulaAiri/blog（master 分支）
+- 主仓库：Gitea（git.kurimula-airi.top，仓库 md-blog，master 分支）
+- 镜像仓库：KurimulaAiri/blog（GitHub，master 分支，用于 GitHub Pages 部署）
 - 作者：KurimulaAiri
 
 ## 技术栈

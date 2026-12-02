@@ -5,7 +5,7 @@ icon: 'question'
 
 # 神秘图片
 
-# 神秘歌曲
+## 神秘歌曲
 
 <VidStack src="https://store.kurimula-airi.top/audios/queen_east_road.m4a" title="神秘路的东边"/>
 

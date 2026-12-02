@@ -16,7 +16,7 @@ category:
 
 能不能设计一种机制，让程序员写程序时不需要再关注复杂的 PV 操作，让写代码更轻松呢？
 
-1973年，Brinch Hansen 首次在程序设计语言（ Pascal ）中引入了“管程”成分——一种高级同步机制
+1973 年，Brinch Hansen 在程序设计语言 Pascal 中引入了“管程”成分——一种高级同步机制。
 
 ## 管程的定义和基本特征
 
@@ -39,13 +39,13 @@ category:
 
 ```c title='管程内容伪代码'
 monitor ProducerConsumer {
-    condition full, empty; // 条件变量用来实现同步（排队）管程中设置条件变量和 等待/唤醒 操作：以解决同步问题
+    // N 为缓冲区容量；条件变量配合等待/唤醒操作实现同步
+    condition full, empty;
     int count = 0; // 缓冲区中的产品数
 
     void insert(Item item){ // 把产品item放入缓冲区，由编译器负责实现各进程互斥地进入管程中的过程
         if(count == N) // 缓冲区满
             wait(full); // 等待缓冲区不满
-        // 把产品item放入缓冲区
         count++; // 缓冲区中的产品数增加
         insert_item(item); // 把产品item放入缓冲区
         if(count == 1) // 缓冲区空
@@ -60,7 +60,7 @@ monitor ProducerConsumer {
         Item item = remove_item(); // 从缓冲区取出一个产品
         if(count == N-1) // 缓冲区满
             signal(full); // 通知生产者可以放产品了
-        return remove_item();
+        return item;
     }
 }
 ```
@@ -109,7 +109,7 @@ consumer(){
 
 这其实就是封装的思想
 
-Java 中，如果用关键字 synchronized 来描述一个函数，那么这个函数同一时间段内只能被一个线程调用（注意：是对象级别的）
+Java 中，用 `synchronized` 修饰实例方法时，该方法在同一时刻只能由一个持有该对象监视器的线程执行（注意：是对象级别；静态方法的锁则是类对象）。下面的 `wait()` 和 `notify()` 必须在持有同一监视器时调用，且等待条件应放在 `while` 中以防虚假唤醒。Java 的 `synchronized` 不等同于完整的管程定义。
 
 ```java
 static class monitor {

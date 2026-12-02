@@ -2,7 +2,7 @@
 title: 高等数学
 date: 2025-04-13
 index: false
-icon:  calculator 
+icon: calculator
 category:
   - 数学
   - 考研

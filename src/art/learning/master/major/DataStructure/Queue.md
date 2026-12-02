@@ -152,33 +152,27 @@ typedef struct {
 
 以上情况都是在以队尾指针指向队尾元素的下一位为基础，在考试中可能会出现队尾指针直接指向队尾元素的情况
 
-对于这种情况的出队入队操作又有不一样的情况，在操作前需要先移动指针
+对于这种情况的出队入队操作又有不一样的逻辑：入队时先移动队尾指针再存入元素，出队时先取出队头元素再移动队头指针，同时判空判满的条件也要相应调整
 
 ```c title="队尾指针直接指向队尾元素的出队入队操作"
 bool EnQueue(SqQueue &Q, QElemType e) {
-
-  Q.rear = (Q.rear + 1) % MAXSIZE; // 队尾指针加 1，取模，这边取模是为了防止队尾指针越界，并且将队尾指针重新指向空余的位置 [!code warning]
-
-  if ((Q.rear + 1) % MAXSIZE == Q.front) // 队满，这里之所以 +1 ，是为了防止队尾指针和队头指针相等，导致与队列判空的条件重合，所以需要牺牲一个存储空间，用这种状态来对队列判满进行判断
+    if ((Q.rear + 2) % MAXSIZE == Q.front) // 队满 [!code warning]
         return false;
-    Q.data[Q.rear] = e; // 队尾指针加 1，存入元素
+    Q.rear = (Q.rear + 1) % MAXSIZE; // 队尾指针先加 1，取模防止越界，指向新的队尾元素的位置 [!code warning]
+    Q.data[Q.rear] = e; // 存入元素
     return true;
 }
 
 bool DeQueue(SqQueue &Q, QElemType &e) {
-
-    Q.front = (Q.front + 1) % MAXSIZE; // 队头指针加 1，取模，这边取模是为了防止队头指针越界，并且将队头指针重新指向空余的位置 [!code warning]
-
-    if (Q.front == Q.rear) // 队空
+    if ((Q.rear + 1) % MAXSIZE == Q.front) // 队空 [!code warning]
         return false;
-    e = Q.data[Q.front]; // 将队头元素赋值给 e
+    e = Q.data[Q.front]; // 取出队头元素
+    Q.front = (Q.front + 1) % MAXSIZE; // 队头指针再加 1，取模防止越界
     return true;
 }
 ```
 
-同时该情况也会导致初始化有所不同，这里队尾指针需要指向队头指针的上一位
-
-同时判空判满的条件也需要修改，这里不过多展开
+同时该情况也会导致初始化有所不同：队头指针指向 0，队尾指针需要指向队头指针的前一位（即 MAXSIZE - 1）。判空的条件变为 `front == (rear + 1) % MAXSIZE`，判满的条件变为 `front == (rear + 2) % MAXSIZE`，这里不过多展开
 
 ````markmap
 ---

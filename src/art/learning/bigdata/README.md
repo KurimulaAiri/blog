@@ -6,7 +6,7 @@ category:
   - 大数据
 ---
 
-# 大数据学习视频
+# 音频播放示例
 
 <VidStack
   src="/assets/sound/funky_road.mp3" title="funky road"
