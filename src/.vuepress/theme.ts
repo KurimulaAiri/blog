@@ -7,7 +7,7 @@ export default hopeTheme(
   {
     // ★ 部署到别的位置时用环境变量覆盖（canonical / hreflang / sitemap 都靠它拼绝对地址）。
     //   默认值保持原样，不影响现有 GitHub Pages 构建。
-    hostname: process.env.DOCS_HOSTNAME || "https://md.s1r0ko.top",
+    hostname: process.env.DOCS_HOSTNAME || "https://md.kurimula-airi.top",
 
     author: {
       name: 'KurimulaAiri',

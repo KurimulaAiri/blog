@@ -95,7 +95,7 @@ $$
 $$
 0\leq\sum(a_i-tb_i)^2=A-2tC+t^2B.
 $$
-取 $t=C/B$，得 $0\leq A-\frac{C^2}{B}$，即 $AB\geq C^2$。等号成立当且仅当存在 $t$ 使所有 $a_i-tb_i=0$，即两向量共线。
+取 $t=\frac{C}{B}$，得 $0\leq A-\frac{C^2}{B}$，即 $AB\geq C^2$。等号成立当且仅当存在 $t$ 使所有 $a_i-tb_i=0$，即两向量共线。
 
 :::
 

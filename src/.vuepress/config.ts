@@ -7,7 +7,7 @@ const __dirname = getDirname(import.meta.url);
 
 export default defineUserConfig({
   // ★ 部署到子路径时用环境变量覆盖（如 main_web_ui 主站下的 /blog/）。
-  //   默认仍是 "/"，所以现有 GitHub Pages（md.kurimula-airi.top）的构建完全不受影响。
+  //   默认仍是 "/"，所以主站域名（md.kurimula-airi.top）的构建完全不受影响。
   base: process.env.DOCS_BASE || "/",
   lang: "zh-CN",
   locales: {
