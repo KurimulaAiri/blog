@@ -1,4 +1,4 @@
 User-agent:*
 Disallow:
 
-Sitemap: https://md.s1r0ko.top/sitemap.xml
+Sitemap: https://md.kurimula-airi.top/sitemap.xml
