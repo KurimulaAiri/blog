@@ -2,7 +2,7 @@
 title: 方程与不等式
 date: 2025-05-06
 icon: calculator
-order: 5
+order: 2
 category:
   - 数学
   - 考研
@@ -97,6 +97,25 @@ $$
 $$
 取 $t=\frac{C}{B}$，得 $0\leq A-\frac{C^2}{B}$，即 $AB\geq C^2$。等号成立当且仅当存在 $t$ 使所有 $a_i-tb_i=0$，即两向量共线。
 
+:::
+
+8. 对数不等式：当 $x>0$ 时
+
+$$
+\frac{x}{1+x}<\ln(1+x)<x.
+$$
+
+（若 $-1<x<0$，两个不等号同时反向：$x<\ln(1+x)<\frac{x}{1+x}$。）
+
+::: details 证明
+
+右半边：令 $f(x)=\ln(1+x)-x$，则 $f'(x)=\frac{1}{1+x}-1=-\frac{x}{1+x}<0\ (x>0)$，故 $f$ 在 $[0,+\infty)$ 单调减，$f(x)<f(0)=0$，即 $\ln(1+x)<x$。
+
+左半边：令 $g(x)=\ln(1+x)-\frac{x}{1+x}$，则 $g'(x)=\frac{1}{1+x}-\frac{1}{(1+x)^2}=\frac{x}{(1+x)^2}>0\ (x>0)$，故 $g$ 单调增，$g(x)>g(0)=0$，即 $\frac{x}{1+x}<\ln(1+x)$。
+:::
+
+::: tip 用途
+这是==放缩 $\ln$ 的标配==：数列求和放缩（如 $\ln(1+\frac1n)$ 夹在 $\frac{1}{n+1}$ 与 $\frac1n$ 之间）、估计对数和；它也正是[拉格朗日中值定理](../02-DifferentialCalculus/LagrangeMeanValueTheorem.md) $\ln(1+x)=\frac{x}{1+\xi}\ (0<\xi<x)$ 的直接结论。与等价无穷小 $\ln(1+x)\sim x$ 相呼应：$x\to0^+$ 时左右两端都趋于 $x$。
 :::
 
 ### 二次函数的不等式

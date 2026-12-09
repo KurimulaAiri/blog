@@ -2,7 +2,7 @@
 title: 函数极限和连续知识结构
 date: 2025-10-15
 icon: calculator
-order: 101
+order: 103
 category:
   - 数学
   - 考研
@@ -177,7 +177,7 @@ $$
 | 方法 | 页面 |
 | :--- | :--- |
 | 基本极限、两个重要极限、$1^\infty$ 型、数列结论、函数增长阶 | [基本极限与常用结论](./LimitMethods/BasicLimits.md) |
-| 等价无穷小表、幂指型推广、加减代换条件 | [等价无穷小代换](./LimitMethods/EquivalentInfinitesimal.md) |
+| 无穷小比较、等价无穷小表、幂指型推广、加减代换条件 | [等价无穷小代换](./LimitMethods/EquivalentInfinitesimal.md) |
 | 洛必达法则：三个条件、失效情形、常见变形 | [洛必达法则](./LimitMethods/LHopitalsRule.md) |
 | 泰勒公式：两种余项、麦克劳林展开、展开阶数的选择 | [泰勒公式](./LimitMethods/TaylorFormula.md) |
 

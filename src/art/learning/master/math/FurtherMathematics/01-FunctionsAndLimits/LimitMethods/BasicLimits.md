@@ -91,6 +91,30 @@ $$
 \lim_{n\to\infty}\sqrt[n]{a_1^n+a_2^n+\cdots+a_m^n}=\max\{a_1,a_2,\cdots,a_m\}\quad(a_i>0).
 $$
 
+::: details 根值和极限的夹逼证明
+
+记 $a=\max\{a_1,a_2,\cdots,a_m\}$，则每一项都满足 $a_i^n\le a^n$，且最大项本身给出下界，于是
+
+$$
+\sqrt[n]{a^n}\ \le\ \sqrt[n]{a_1^n+a_2^n+\cdots+a_m^n}\ \le\ \sqrt[n]{m\,a^n}.
+$$
+
+两端分别化简：
+
+$$
+\sqrt[n]{a^n}=a,\qquad \sqrt[n]{m\,a^n}=\sqrt[n]{m}\cdot a\ \xrightarrow[n\to\infty]{}\ a,
+$$
+
+因为 $\lim\limits_{n\to\infty}\sqrt[n]{m}=1$（$m$ 为固定常数）。由夹逼准则即得
+
+$$
+\lim_{n\to\infty}\sqrt[n]{a_1^n+a_2^n+\cdots+a_m^n}=a=\max\{a_1,a_2,\cdots,a_m\}.
+$$
+
+::: tip 使用要点
+$n$ 次方会把最大项“放大”到压倒其余各项，所以根值和的极限只由==最大项==决定，与项数 $m$ 无关。做题时先找最大底数，直接写出答案。
+:::
+
 ## 函数增长阶（$x\to+\infty$）
 
 $$

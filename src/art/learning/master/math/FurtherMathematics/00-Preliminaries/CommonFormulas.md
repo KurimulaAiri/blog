@@ -1,10 +1,13 @@
 ---
-title: 一些笔记
+title: 常用公式速查
 icon: pen-to-square
+order: 1
 category:
     - 数学
     - 考研
-    - 杂项
+    - 高数
+tag:
+    - 零基础
 ---
 
 ## 常用公式
