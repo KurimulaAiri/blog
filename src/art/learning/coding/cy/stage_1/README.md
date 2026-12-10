@@ -3,7 +3,9 @@ title: 一阶段
 date: 2025-05-31
 index: false
 icon: folder-open
-dir: 
+dir:
+  link: true
+  index: true
   order: 1
 category:
   - 代码

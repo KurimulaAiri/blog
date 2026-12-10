@@ -5,6 +5,9 @@ icon: calculator
 category:
   - 数学
   - 考研
+dir:
+  link: true
+  index: true
 ---
 
 ## 板块

@@ -6,6 +6,9 @@ order: 1
 category:
   - "408"
   - 考研
+dir:
+  link: true
+  index: true
 ---
 
 统考 408 综合题（大题）真题库，共 119 道，两种编排方式：

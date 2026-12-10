@@ -5,6 +5,9 @@ icon: landmark
 category:
   - 政治
   - 考研
+dir:
+  link: true
+  index: true
 ---
 
 <Catalog />

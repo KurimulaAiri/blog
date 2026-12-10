@@ -4,6 +4,9 @@ index: false
 icon: bars-progress
 category:
   - 大数据
+dir:
+  link: true
+  index: true
 ---
 
 # 音频播放示例

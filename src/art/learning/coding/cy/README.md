@@ -6,6 +6,9 @@ icon: pen-to-square
 category:
   - 代码
   - 学习
+dir:
+  link: true
+  index: true
 ---
 
 <Catalog />
